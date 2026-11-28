@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1B5E20"><meta name="description" content="BioGrow Kit — Proyek Pengamatan Pertumbuhan Tanaman">
 <title>BioGrow Kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,19 +39,31 @@ function saveAnalysis(){state.analysis.q1=document.getElementById("aq1").value;s
 function webar(){let steps=[["📷","Scan QR Code","Scan QR pada kit. Web akan terbuka langsung di browser tanpa instalasi."],["🪴","Panduan Interaktif","Isi pot 3/4 bagian dengan tanah, tanam benih, siram, dan letakkan di tempat terang."],["📏","Ukur Tinggi Tanaman","Mode kamera + penggaris kalibrasi bekerja di Android dan iPhone. WebXR AR penuh hanya muncul jika didukung perangkat."],["🌱","Informasi Tanaman","Kacang hijau (Vigna radiata): cahaya 4–6 jam/hari, penyiraman 1–2 kali/hari, media gembur kaya nutrisi, panen ±25–30 hari."]],s=steps[webStep];return `<section class="page active"><div class="card"><div class="stepper">${steps.map((x,i)=>`<div class="step ${i===webStep?"on":""}">Tahap ${i+1}</div>`).join("")}</div><div class="illus">${s[0]}</div><h2>${s[1]}</h2><p>${s[2]}</p>${webStep===2?`<div class="note">⚠️ Fitur kamera membutuhkan website dibuka lewat HTTPS (mis. GitHub Pages/Netlify) atau localhost.</div><div class="actions"><button class="btn primary" onclick="openCam()">📷 Kamera + Penggaris Kalibrasi</button><button id="xrBtn" class="btn secondary" style="display:none" onclick="webXR()">🥽 Ukur dengan AR Penuh</button></div>`:""}${webStep===3?`<div class="grid grid3"><div class="card">☀️ <b>Cahaya</b><br>4–6 jam/hari</div><div class="card">💧 <b>Air</b><br>1–2 kali/hari</div><div class="card">🌿 <b>Media</b><br>Gembur & kaya nutrisi</div><div class="card">📅 <b>Panen</b><br>±25–30 hari</div></div><div class="note" style="margin-top:12px">Tanaman yang dirawat dengan baik akan tumbuh lebih optimal!</div>`:""}<div class="actions">${webStep>0?`<button class="btn secondary" onclick="webStep--;render()">← Sebelumnya</button>`:""}${webStep<3?`<button class="btn primary" onclick="webStep++;render()">Lanjut →</button>`:`<button class="btn primary" onclick="go('observe')">Mulai Pengamatan →</button>`}</div></div></section>`}
 async function detectXR(){let b=document.getElementById("xrBtn");try{if(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))b.style.display="inline-flex"}catch(e){}}async function webXR(){toast("WebXR AR penuh memerlukan perangkat/browser yang mendukung hit-test. Mode kamera tetap tersedia.")}
 function qr(){return `<section class="page active"><div class="card"><h2>QR Code Kit</h2><p class="muted">QR otomatis mengikuti URL website. Saat sudah online, ganti dengan link hosting asli.</p><label>URL website</label><input id="qrUrl" value="${esc(state.qr||location.href)}" oninput="state.qr=this.value;save();drawQR()"><div id="qrcode" style="padding:20px;display:flex;justify-content:center"></div><div class="actions"><button class="btn primary" onclick="downloadQR()">⬇️ Unduh QR (PNG)</button><button class="btn secondary" onclick="printQR()">🖨️ Cetak Label QR</button></div><div id="qrLabel" style="background:#fff;padding:18px;text-align:center;max-width:330px;margin:18px auto;border:1px solid #ddd;border-radius:15px"><b>🍃 Jelajahi dengan WebAR</b><div id="qrPrint"></div><small>Scan untuk mulai petualangan!</small></div></div></section>`}function drawQR(){let q=document.getElementById("qrcode"),p=document.getElementById("qrPrint");if(!q)return;q.innerHTML="";let url=document.getElementById("qrUrl")?.value||state.qr||location.href;new QRCode(q,{text:url,width:220,height:220,colorDark:"#1B5E20",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});if(p){p.innerHTML="";new QRCode(p,{text:url,width:180,height:180})}}function downloadQR(){let img=document.querySelector("#qrcode img");if(!img){toast("QR belum siap.");return}let a=document.createElement("a");a.href=img.src;a.download="biogrow-kit-qr.png";a.click()}function printQR(){
-  const w=window.open("","_blank");
-  if(!w){toast("Izinkan pop-up untuk mencetak QR.");return}
-  const d=w.document;
-  d.open();
-  d.write("<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>BioGrow QR</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:24px;color:#18321c}#qrPrint{margin:20px auto;width:180px;min-height:180px}</style></head><body><h2>BioGrow Kit</h2><div id='qrPrint'></div><p>Scan untuk membuka proyek.</p></body></html>");
-  d.close();
-  try{
-    if(!window.QRCode)throw new Error("QRCode library unavailable");
-    new window.QRCode(d.getElementById("qrPrint"),{text:state.qr||location.href,width:180,height:180});
-    w.setTimeout(()=>w.print(),500);
-  }catch(e){
-    d.getElementById("qrPrint").textContent="QR Code belum dapat dibuat. Muat ulang halaman dan coba lagi.";
-  }
+  const source = document.querySelector("#qrPrint canvas") ||
+    document.querySelector("#qrPrint img") ||
+    document.querySelector("#qrcode canvas") ||
+    document.querySelector("#qrcode img");
+  if (!source) { toast("QR belum siap."); return; }
+  const data = source.tagName === "CANVAS" ? source.toDataURL("image/png") : source.src;
+  if (!data) { toast("QR belum siap."); return; }
+  const w = window.open("", "_blank");
+  if (!w) { toast("Izinkan pop-up untuk mencetak QR."); return; }
+  const d = w.document;
+  d.title = "BioGrow QR";
+  d.head.innerHTML = "";
+  d.body.innerHTML = "";
+  const style = d.createElement("style");
+  style.textContent = "body{font-family:Arial,sans-serif;text-align:center;padding:32px;color:#18321c}img{width:220px;height:220px;image-rendering:pixelated}";
+  d.head.appendChild(style);
+  const heading = d.createElement("h2");
+  heading.textContent = "Jelajahi BioGrow Kit";
+  const image = d.createElement("img");
+  image.alt = "QR Code BioGrow";
+  image.src = data;
+  const note = d.createElement("p");
+  note.textContent = "Scan untuk mulai petualangan!";
+  d.body.append(heading, image, note);
+  w.setTimeout(() => { w.focus(); w.print(); }, 350);
 }
 function conclusion(){return `<section class="page active"><div class="card"><h2>Kesimpulan</h2><p class="muted">Jawaban harus berdasarkan data yang diperoleh.</p><label>A. Berdasarkan hasil pengamatan selama 4 minggu, bagaimana pertumbuhan tanaman yang diamati?</label><textarea id="ca">${esc(state.conclusion.a)}</textarea><label>B. Apa yang kamu pelajari dari proyek ini?</label><textarea id="cb">${esc(state.conclusion.b)}</textarea><div class="actions"><button class="btn primary" onclick="saveConclusion()">Simpan Kesimpulan</button><button class="btn secondary" onclick="go('reflection')">Lanjut Refleksi →</button></div></div></section>`}function saveConclusion(){state.conclusion.a=document.getElementById("ca").value.trim();state.conclusion.b=document.getElementById("cb").value.trim();if(!state.conclusion.a||!state.conclusion.b){toast("Kedua jawaban wajib diisi.");return}save();toast("Kesimpulan tersimpan.")}
 function reflection(){let qs=["Apa hal baru yang kamu pelajari selama proyek?","Apa kendala yang kamu alami selama menanam dan mengamati tanaman?","Bagaimana cara kamu mengatasi kendala tersebut?","Bagaimana kerja sama kelompok selama proyek?","Apa yang akan kamu lakukan lebih baik jika proyek ini dilakukan kembali?"];return `<section class="page active"><div class="card"><h2>Refleksi</h2>${qs.map((q,i)=>`<label>${i+1}) ${q}</label><textarea id="rf${i}">${esc(state.reflection[i])}</textarea>`).join("")}<div class="actions"><button class="btn primary" onclick="saveReflection()">Simpan Refleksi</button><button class="btn secondary" onclick="go('result')">Lihat Hasil Proyek →</button></div></div></section>`}function saveReflection(){state.reflection=[0,1,2,3,4].map(i=>document.getElementById("rf"+i).value.trim());if(state.reflection.some(x=>!x)){toast("Semua refleksi wajib diisi.");return}save();toast("Refleksi tersimpan.")}
