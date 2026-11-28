@@ -40,27 +40,17 @@ async function detectXR(){let b=document.getElementById("xrBtn");try{if(navigato
 function qr(){return `<section class="page active"><div class="card"><h2>QR Code Kit</h2><p class="muted">QR otomatis mengikuti URL website. Saat sudah online, ganti dengan link hosting asli.</p><label>URL website</label><input id="qrUrl" value="${esc(state.qr||location.href)}" oninput="state.qr=this.value;save();drawQR()"><div id="qrcode" style="padding:20px;display:flex;justify-content:center"></div><div class="actions"><button class="btn primary" onclick="downloadQR()">⬇️ Unduh QR (PNG)</button><button class="btn secondary" onclick="printQR()">🖨️ Cetak Label QR</button></div><div id="qrLabel" style="background:#fff;padding:18px;text-align:center;max-width:330px;margin:18px auto;border:1px solid #ddd;border-radius:15px"><b>🍃 Jelajahi dengan WebAR</b><div id="qrPrint"></div><small>Scan untuk mulai petualangan!</small></div></div></section>`}function drawQR(){let q=document.getElementById("qrcode"),p=document.getElementById("qrPrint");if(!q)return;q.innerHTML="";let url=document.getElementById("qrUrl")?.value||state.qr||location.href;new QRCode(q,{text:url,width:220,height:220,colorDark:"#1B5E20",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});if(p){p.innerHTML="";new QRCode(p,{text:url,width:180,height:180})}}function downloadQR(){let img=document.querySelector("#qrcode img");if(!img){toast("QR belum siap.");return}let a=document.createElement("a");a.href=img.src;a.download="biogrow-kit-qr.png";a.click()}function printQR(){
   const w=window.open("","_blank");
   if(!w){toast("Izinkan pop-up untuk mencetak QR.");return}
-  const doc=w.document;
-  const url=state.qr||location.href;
-  doc.open();
-  doc.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BioGrow QR</title><style>body{text-align:center;font-family:Arial,sans-serif;padding:24px;color:#18321c}#qrPrint{margin:20px auto;width:180px;min-height:180px;display:grid;place-items:center}h2{color:#1b5e20}</style></head><body><h2>🍃 Jelajahi dengan WebAR</h2><div id="qrPrint">Memuat QR Code…</div><b>Scan untuk mulai petualangan!</b></body></html>`);
-  doc.close();
-  const qrScript=doc.createElement("script");
-  qrScript.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-  qrScript.onload=()=>{
-    const target=doc.getElementById("qrPrint");
-    try{
-      new w.QRCode(target,{text:url,width:180,height:180});
-      w.setTimeout(()=>w.print(),500);
-    }catch(e){
-      target.textContent="QR Code gagal dibuat. Coba lagi.";
-    }
-  };
-  qrScript.onerror=()=>{
-    const target=doc.getElementById("qrPrint");
-    if(target)target.textContent="QR Code gagal dimuat. Periksa koneksi internet.";
-  };
-  doc.head.appendChild(qrScript);
+  const d=w.document;
+  d.open();
+  d.write("<!doctype html><html lang='id'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>BioGrow QR</title><style>body{font-family:Arial,sans-serif;text-align:center;padding:24px;color:#18321c}#qrPrint{margin:20px auto;width:180px;min-height:180px}</style></head><body><h2>BioGrow Kit</h2><div id='qrPrint'></div><p>Scan untuk membuka proyek.</p></body></html>");
+  d.close();
+  try{
+    if(!window.QRCode)throw new Error("QRCode library unavailable");
+    new window.QRCode(d.getElementById("qrPrint"),{text:state.qr||location.href,width:180,height:180});
+    w.setTimeout(()=>w.print(),500);
+  }catch(e){
+    d.getElementById("qrPrint").textContent="QR Code belum dapat dibuat. Muat ulang halaman dan coba lagi.";
+  }
 }
 function conclusion(){return `<section class="page active"><div class="card"><h2>Kesimpulan</h2><p class="muted">Jawaban harus berdasarkan data yang diperoleh.</p><label>A. Berdasarkan hasil pengamatan selama 4 minggu, bagaimana pertumbuhan tanaman yang diamati?</label><textarea id="ca">${esc(state.conclusion.a)}</textarea><label>B. Apa yang kamu pelajari dari proyek ini?</label><textarea id="cb">${esc(state.conclusion.b)}</textarea><div class="actions"><button class="btn primary" onclick="saveConclusion()">Simpan Kesimpulan</button><button class="btn secondary" onclick="go('reflection')">Lanjut Refleksi →</button></div></div></section>`}function saveConclusion(){state.conclusion.a=document.getElementById("ca").value.trim();state.conclusion.b=document.getElementById("cb").value.trim();if(!state.conclusion.a||!state.conclusion.b){toast("Kedua jawaban wajib diisi.");return}save();toast("Kesimpulan tersimpan.")}
 function reflection(){let qs=["Apa hal baru yang kamu pelajari selama proyek?","Apa kendala yang kamu alami selama menanam dan mengamati tanaman?","Bagaimana cara kamu mengatasi kendala tersebut?","Bagaimana kerja sama kelompok selama proyek?","Apa yang akan kamu lakukan lebih baik jika proyek ini dilakukan kembali?"];return `<section class="page active"><div class="card"><h2>Refleksi</h2>${qs.map((q,i)=>`<label>${i+1}) ${q}</label><textarea id="rf${i}">${esc(state.reflection[i])}</textarea>`).join("")}<div class="actions"><button class="btn primary" onclick="saveReflection()">Simpan Refleksi</button><button class="btn secondary" onclick="go('result')">Lihat Hasil Proyek →</button></div></div></section>`}function saveReflection(){state.reflection=[0,1,2,3,4].map(i=>document.getElementById("rf"+i).value.trim());if(state.reflection.some(x=>!x)){toast("Semua refleksi wajib diisi.");return}save();toast("Refleksi tersimpan.")}
